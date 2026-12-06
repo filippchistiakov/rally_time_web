@@ -9,51 +9,68 @@
 <body>
 
 <div class="container">
-    <div class="utc-box">
+    <div class="top-bar">
+        <div class="lang-switcher">
+            <button type="button" class="lang-btn active" data-lang="en" title="English">🇬🇧</button>
+            <button type="button" class="lang-btn" data-lang="es" title="Español">🇪🇸</button>
+            <button type="button" class="lang-btn" data-lang="ar" title="العربية">🇸🇦</button>
+            <button type="button" class="lang-btn" data-lang="ko" title="한국어">🇰🇷</button>
+            <button type="button" class="lang-btn" data-lang="tr" title="Türkçe">🇹🇷</button>
+        </div>
+
         <button type="button" class="sound-toggle" id="soundToggle" title="Toggle C4 Timer Sound">🔇 Sound OFF</button>
-        <div class="utc-label">Current UTC Time</div>
+    </div>
+
+    <div class="utc-box">
+        <div class="utc-label" data-i18n="utcLabel">Current UTC Time</div>
         <div class="utc-time" id="utcClock">00:00:00</div>
     </div>
 
     <div class="input-group">
-        <label for="strikeTime">1. Strike Time</label>
-        <div class="field-hint">Arrival time of your army at the target (UTC).</div>
-        <input type="text" id="strikeTime" inputmode="numeric" value="19:34:39" placeholder="19:34:39">
+        <label for="strikeTime" data-i18n="strikeLabel">1. Strike Time</label>
+        <div class="field-hint" data-i18n="strikeHint">Arrival time of your army at the target (UTC).</div>
+        <input type="text" id="strikeTime" inputmode="numeric" placeholder="00:00:00">
     </div>
 
     <div class="input-group">
-        <label for="rallyTime">2. Rally Time</label>
-        <div class="field-hint">Rally preparation duration (usually 1 or 5 min).</div>
-        <input type="text" id="rallyTime" inputmode="numeric" value="00:05:00" placeholder="00:05:00">
+        <label for="rallySelect" data-i18n="rallyLabel">2. Rally Time</label>
+        <div class="field-hint" data-i18n="rallyHint">Rally preparation duration (usually 1 or 5 min).</div>
+        <select id="rallySelect" class="time-select">
+            <option value="00:01:00" selected data-i18n="rally1m">1 min (00:01:00)</option>
+            <option value="00:05:00" data-i18n="rally5m">5 min (00:05:00)</option>
+            <option value="custom" data-i18n="rallyCustom">Custom...</option>
+        </select>
+        <input type="text" id="rallyTime" class="hidden" inputmode="numeric" value="00:01:00" placeholder="00:01:00">
     </div>
 
     <div class="input-group">
-        <label for="marchTime">3. March Time</label>
-        <div class="field-hint">Travel time for your army to reach the target.</div>
-        <input type="text" id="marchTime" inputmode="numeric" value="00:01:02" placeholder="00:01:02">
+        <label for="marchTime" data-i18n="marchLabel">3. March Time</label>
+        <div class="field-hint" data-i18n="marchHint">Travel time for your army to reach the target.</div>
+        <input type="text" id="marchTime" inputmode="numeric" value="" placeholder="00:00:00">
     </div>
 
     <div class="divider"></div>
 
     <div class="input-group result-group">
-        <label for="startRallyTime">4. Start Rally Time (UTC)</label>
-        <input type="text" id="startRallyTime" class="result-field" value="19:28:37" readonly>
+        <label for="startRallyTime" data-i18n="startLabel">4. Start Rally Time (UTC)</label>
+        <input type="text" id="startRallyTime" class="result-field" value="--:--:--" readonly>
         <div class="countdown" id="countdownText"></div>
     </div>
 
     <details class="info-spoiler">
-        <summary>Where to find time in-game (Guide)</summary>
+        <summary data-i18n="guideSummary">Where to find time in-game (Guide)</summary>
         <div class="spoiler-content">
-            <img src="info.png" alt="Where to find UTC time and march time in-game">
+            <img src="info.png" alt="Guide">
         </div>
     </details>
 
     <div class="schedule-group">
-        <button type="button" class="schedule-btn" id="schedule30Btn">Schedule (+30 sec)</button>
-        <button type="button" class="schedule-btn" id="schedule60Btn">Schedule (+1 min)</button>
+        <button type="button" class="schedule-btn" id="schedule30Btn" data-i18n="sched30">Schedule (+30 sec)</button>
+        <button type="button" class="schedule-btn" id="schedule60Btn" data-i18n="sched60">Schedule (+1 min)</button>
     </div>
 </div>
 
+<script src="translations.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

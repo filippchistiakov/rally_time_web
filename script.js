@@ -1,5 +1,8 @@
+let currentLang = 'en';
+
 const utcClockEl = document.getElementById('utcClock');
 const strikeInput = document.getElementById('strikeTime');
+const rallySelect = document.getElementById('rallySelect');
 const rallyInput = document.getElementById('rallyTime');
 const marchInput = document.getElementById('marchTime');
 const startRallyOutput = document.getElementById('startRallyTime');
@@ -7,11 +10,40 @@ const schedule30Btn = document.getElementById('schedule30Btn');
 const schedule60Btn = document.getElementById('schedule60Btn');
 const countdownEl = document.getElementById('countdownText');
 const soundToggleBtn = document.getElementById('soundToggle');
+const langButtons = document.querySelectorAll('.lang-btn');
 
 let targetLaunchSeconds = null;
 let soundEnabled = false;
 let audioCtx = null;
 let lastBeepMark = null;
+
+function setLanguage(lang) {
+    if (!translations[lang]) return;
+    currentLang = lang;
+    const t = translations[lang];
+
+    document.documentElement.lang = lang;
+    document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) {
+            el.textContent = t[key];
+        }
+    });
+
+    soundToggleBtn.textContent = soundEnabled ? t.soundOn : t.soundOff;
+
+    langButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+
+    calculate();
+}
+
+langButtons.forEach(btn => {
+    btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+});
 
 function playC4Beep(duration = 0.08, frequency = 3150) {
     if (!soundEnabled) return;
@@ -51,12 +83,13 @@ function playBeepBurst(count, windowDuration = 0.5) {
 
 soundToggleBtn.addEventListener('click', () => {
     soundEnabled = !soundEnabled;
+    const t = translations[currentLang];
     if (soundEnabled) {
-        soundToggleBtn.textContent = '🔊 Sound ON';
+        soundToggleBtn.textContent = t.soundOn;
         soundToggleBtn.classList.add('active');
         playC4Beep(0.08, 3150);
     } else {
-        soundToggleBtn.textContent = '🔇 Sound OFF';
+        soundToggleBtn.textContent = t.soundOff;
         soundToggleBtn.classList.remove('active');
     }
 });
@@ -107,20 +140,52 @@ function formatSecondsToTime(totalSeconds) {
     ].join(':');
 }
 
+function getRallySeconds() {
+    if (rallySelect.value === 'custom') {
+        return parseTimeToSeconds(rallyInput.value);
+    }
+    return parseTimeToSeconds(rallySelect.value);
+}
+
+rallySelect.addEventListener('change', () => {
+    if (rallySelect.value === 'custom') {
+        rallyInput.classList.remove('hidden');
+        rallyInput.focus();
+    } else {
+        rallyInput.classList.add('hidden');
+        rallyInput.value = rallySelect.value;
+    }
+    lastBeepMark = null;
+    calculate();
+});
+
 function calculate() {
+    const t = translations[currentLang];
     const strikeSec = parseTimeToSeconds(strikeInput.value);
-    const rallySec = parseTimeToSeconds(rallyInput.value);
-    const marchSec = parseTimeToSeconds(marchInput.value);
+    const rallySec = getRallySeconds();
+    const marchRaw = marchInput.value.trim();
+
+    if (!marchRaw) {
+        startRallyOutput.value = t.enterMarch;
+        startRallyOutput.classList.remove('error');
+        startRallyOutput.classList.add('neutral');
+        targetLaunchSeconds = null;
+        countdownEl.textContent = '';
+        return;
+    }
+
+    const marchSec = parseTimeToSeconds(marchRaw);
 
     if (strikeSec === null || rallySec === null || marchSec === null) {
-        startRallyOutput.value = 'Invalid format';
+        startRallyOutput.value = t.invalidFormat;
+        startRallyOutput.classList.remove('neutral');
         startRallyOutput.classList.add('error');
         targetLaunchSeconds = null;
         countdownEl.textContent = '';
         return;
     }
 
-    startRallyOutput.classList.remove('error');
+    startRallyOutput.classList.remove('error', 'neutral');
     const launchSec = strikeSec - rallySec - marchSec;
     const daySeconds = 86400;
     targetLaunchSeconds = ((launchSec % daySeconds) + daySeconds) % daySeconds;
@@ -140,26 +205,23 @@ function handleC4Audio(exactRemaining) {
         return;
     }
 
-    // Divide the 5 seconds into 0.5-second blocks (from 9 down to 0)
     const halfSecIndex = Math.floor(exactRemaining / 0.5);
 
     if (lastBeepMark !== halfSecIndex) {
         lastBeepMark = halfSecIndex;
 
         if (exactRemaining > 3.0) {
-            // Seconds 5 & 4: 1 beep per 0.5s
             playBeepBurst(1, 0.5);
         } else if (exactRemaining > 1.0) {
-            // Seconds 3 & 2: 2 fast beeps per 0.5s
             playBeepBurst(2, 0.5);
         } else {
-            // Final second (1.0s to 0.0s): 3 very fast beeps per 0.5s
             playBeepBurst(3, 0.5);
         }
     }
 }
 
 function updateClockAndCountdown() {
+    const t = translations[currentLang];
     const now = new Date();
     const h = now.getUTCHours();
     const m = now.getUTCMinutes();
@@ -186,21 +248,23 @@ function updateClockAndCountdown() {
         handleC4Audio(exactRemaining);
 
         if (diff === 0) {
-            countdownEl.textContent = 'LAUNCH NOW!';
+            countdownEl.textContent = t.launchNow;
             countdownEl.style.color = '#3fb950';
         } else {
-            countdownEl.textContent = `Starts in: ${formatSecondsToTime(diff)}`;
+            countdownEl.textContent = `${t.startsIn}${formatSecondsToTime(diff)}`;
             countdownEl.style.color = '#8b949e';
         }
     }
 }
 
 function scheduleWithOffset(offsetSeconds) {
-    const rallySec = parseTimeToSeconds(rallyInput.value);
+    const t = translations[currentLang];
+    const rallySec = getRallySeconds();
     const marchSec = parseTimeToSeconds(marchInput.value);
 
     if (rallySec === null || marchSec === null) {
-        startRallyOutput.value = 'Check Rally/March';
+        startRallyOutput.value = t.checkInputs;
+        startRallyOutput.classList.remove('neutral');
         startRallyOutput.classList.add('error');
         return;
     }
@@ -225,5 +289,12 @@ schedule60Btn.addEventListener('click', () => scheduleWithOffset(60));
     });
 });
 
+function initDefaultStrikeTime() {
+    const now = new Date();
+    const currentUtcSec = now.getUTCHours() * 3600 + now.getUTCMinutes() * 60 + now.getUTCSeconds();
+    strikeInput.value = formatSecondsToTime(currentUtcSec);
+}
+
+initDefaultStrikeTime();
 calculate();
 setInterval(updateClockAndCountdown, 50);

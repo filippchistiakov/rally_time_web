@@ -17,12 +17,65 @@ body {
 
 .container {
     background-color: #1e2126;
-    padding: 28px;
+    padding: 24px 28px 28px;
     border-radius: 12px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     width: 100%;
     max-width: 400px;
     border: 1px solid #2f333a;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    direction: ltr;
+}
+
+.lang-switcher {
+    display: flex;
+    gap: 6px;
+}
+
+.lang-btn {
+    background-color: #16181c;
+    border: 1px solid #2a2e35;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: all 0.2s;
+}
+
+.lang-btn:hover {
+    opacity: 1;
+    border-color: #30363d;
+}
+
+.lang-btn.active {
+    opacity: 1;
+    border-color: #58a6ff;
+    background-color: #1c2430;
+}
+
+.sound-toggle {
+    background-color: #16181c;
+    color: #8b949e;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.sound-toggle.active {
+    color: #3fb950;
+    border-color: #2ea043;
+    background-color: #18231d;
 }
 
 .utc-box {
@@ -47,6 +100,7 @@ body {
     font-weight: 700;
     color: #58a6ff;
     font-variant-numeric: tabular-nums;
+    direction: ltr;
 }
 
 .input-group {
@@ -69,7 +123,8 @@ label {
     line-height: 1.3;
 }
 
-input[type="text"] {
+input[type="text"],
+.time-select {
     width: 100%;
     padding: 12px;
     font-size: 18px;
@@ -82,7 +137,25 @@ input[type="text"] {
     transition: border-color 0.2s;
 }
 
-input[type="text"]:focus {
+input[type="text"] {
+    direction: ltr;
+}
+
+.time-select {
+    cursor: pointer;
+    text-align-last: center;
+}
+
+#rallyTime {
+    margin-top: 8px;
+}
+
+.hidden {
+    display: none;
+}
+
+input[type="text"]:focus,
+.time-select:focus {
     outline: none;
     border-color: #58a6ff;
 }
@@ -105,6 +178,14 @@ input.result-field {
     font-weight: 700;
     font-size: 22px;
     cursor: default;
+}
+
+input.result-field.neutral {
+    background-color: #16181c;
+    border-color: #30363d;
+    color: #8b949e;
+    font-size: 18px;
+    font-weight: 500;
 }
 
 input.result-field.error {
@@ -177,54 +258,6 @@ input.result-field.error {
     border-radius: 6px;
 }
 
-.schedule-btn {
-    width: 100%;
-    margin-top: 16px;
-    padding: 8px;
-    background-color: transparent;
-    color: #6e7681;
-    border: 1px solid #2a2e35;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 400;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.schedule-btn:hover {
-    color: #c9d1d9;
-    border-color: #30363d;
-    background-color: #16181c;
-}
-.utc-box {
-    position: relative;
-    background-color: #16181c;
-    padding: 14px;
-    border-radius: 8px;
-    text-align: center;
-    margin-bottom: 22px;
-    border: 1px solid #2a2e35;
-}
-
-.sound-toggle {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background-color: #1e2126;
-    color: #8b949e;
-    border: 1px solid #30363d;
-    border-radius: 4px;
-    padding: 3px 7px;
-    font-size: 11px;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.sound-toggle.active {
-    color: #3fb950;
-    border-color: #2ea043;
-    background-color: #18231d;
-}
 .schedule-group {
     display: flex;
     gap: 8px;

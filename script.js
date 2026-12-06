@@ -9,6 +9,25 @@ const countdownEl = document.getElementById('countdownText');
 
 let targetLaunchSeconds = null;
 
+// Автоматическая расстановка двоеточий при вводе цифр
+function formatTimeMask(inputEl) {
+    const raw = inputEl.value;
+    const digits = raw.replace(/\D/g, '').slice(0, 6);
+
+    // Если пользователь вводит двоеточия сам, оставляем ручной ввод до 8 символов
+    if (raw.includes(':') && digits.length <= 4) {
+        return;
+    }
+
+    if (digits.length > 4) {
+        inputEl.value = `${digits.slice(0, 2)}:${digits.slice(2, 4)}:${digits.slice(4, 6)}`;
+    } else if (digits.length > 2) {
+        inputEl.value = `${digits.slice(0, 2)}:${digits.slice(2, 4)}`;
+    } else {
+        inputEl.value = digits;
+    }
+}
+
 function parseTimeToSeconds(timeStr) {
     const cleanStr = timeStr.trim();
     if (!cleanStr) return null;
@@ -125,7 +144,10 @@ copyBtn.addEventListener('click', () => {
 });
 
 [strikeInput, rallyInput, marchInput].forEach(input => {
-    input.addEventListener('input', calculate);
+    input.addEventListener('input', () => {
+        formatTimeMask(input);
+        calculate();
+    });
 });
 
 calculate();

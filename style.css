@@ -196,3 +196,56 @@ input.result-field.error {
     border-color: #30363d;
     background-color: #16181c;
 }
+.utc-box {
+    position: relative;
+    background-color: #16181c;
+    padding: 14px;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 22px;
+    border: 1px solid #2a2e35;
+}
+
+.sound-toggle {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background-color: #1e2126;
+    color: #8b949e;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.sound-toggle.active {
+    color: #3fb950;
+    border-color: #2ea043;
+    background-color: #18231d;
+}
+.schedule-group {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.schedule-btn {
+    flex: 1;
+    padding: 8px 6px;
+    background-color: transparent;
+    color: #6e7681;
+    border: 1px solid #2a2e35;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.schedule-btn:hover {
+    color: #c9d1d9;
+    border-color: #30363d;
+    background-color: #16181c;
+}

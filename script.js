@@ -3,10 +3,52 @@ const strikeInput = document.getElementById('strikeTime');
 const rallyInput = document.getElementById('rallyTime');
 const marchInput = document.getElementById('marchTime');
 const startRallyOutput = document.getElementById('startRallyTime');
-const scheduleBtn = document.getElementById('scheduleBtn');
+const schedule30Btn = document.getElementById('schedule30Btn');
+const schedule60Btn = document.getElementById('schedule60Btn');
 const countdownEl = document.getElementById('countdownText');
+const soundToggleBtn = document.getElementById('soundToggle');
 
 let targetLaunchSeconds = null;
+let soundEnabled = false;
+let audioCtx = null;
+let lastBeepMark = null;
+
+function playC4Beep(duration = 0.08, frequency = 3150) {
+    if (!soundEnabled) return;
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+
+    gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+}
+
+soundToggleBtn.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    if (soundEnabled) {
+        soundToggleBtn.textContent = '🔊 Sound ON';
+        soundToggleBtn.classList.add('active');
+        playC4Beep(0.08, 3150);
+    } else {
+        soundToggleBtn.textContent = '🔇 Sound OFF';
+        soundToggleBtn.classList.remove('active');
+    }
+});
 
 function formatTimeMask(inputEl) {
     const digits = inputEl.value.replace(/\D/g, '').slice(0, 6);
@@ -76,11 +118,39 @@ function calculate() {
     updateClockAndCountdown();
 }
 
+function handleC4Audio(exactRemaining) {
+    if (!soundEnabled || exactRemaining > 5 || exactRemaining < -0.5) return;
+
+    if (exactRemaining <= 0 && exactRemaining > -0.5) {
+        if (lastBeepMark !== 'launch') {
+            lastBeepMark = 'launch';
+            playC4Beep(0.45, 3400);
+        }
+        return;
+    }
+
+    let step = 1.0;
+    if (exactRemaining <= 1.0) {
+        step = 0.2;
+    } else if (exactRemaining <= 2.5) {
+        step = 0.35;
+    } else if (exactRemaining <= 3.5) {
+        step = 0.5;
+    }
+
+    const currentMark = Math.floor(exactRemaining / step);
+    if (lastBeepMark !== `${step}_${currentMark}`) {
+        lastBeepMark = `${step}_${currentMark}`;
+        playC4Beep(0.075, 3150);
+    }
+}
+
 function updateClockAndCountdown() {
     const now = new Date();
     const h = now.getUTCHours();
     const m = now.getUTCMinutes();
     const s = now.getUTCSeconds();
+    const ms = now.getUTCMilliseconds();
 
     utcClockEl.textContent = [
         String(h).padStart(2, '0'),
@@ -96,6 +166,11 @@ function updateClockAndCountdown() {
             diff += 86400;
         }
 
+        let exactRemaining = targetLaunchSeconds - (currentUtcSec + ms / 1000);
+        if (exactRemaining < -1) exactRemaining += 86400;
+
+        handleC4Audio(exactRemaining);
+
         if (diff === 0) {
             countdownEl.textContent = 'LAUNCH NOW!';
             countdownEl.style.color = '#3fb950';
@@ -106,7 +181,7 @@ function updateClockAndCountdown() {
     }
 }
 
-scheduleBtn.addEventListener('click', () => {
+function scheduleWithOffset(offsetSeconds) {
     const rallySec = parseTimeToSeconds(rallyInput.value);
     const marchSec = parseTimeToSeconds(marchInput.value);
 
@@ -118,18 +193,23 @@ scheduleBtn.addEventListener('click', () => {
 
     const now = new Date();
     const currentUtcSec = now.getUTCHours() * 3600 + now.getUTCMinutes() * 60 + now.getUTCSeconds();
-    const newStrikeSec = currentUtcSec + 60 + rallySec + marchSec;
+    const newStrikeSec = currentUtcSec + offsetSeconds + rallySec + marchSec;
 
     strikeInput.value = formatSecondsToTime(newStrikeSec);
+    lastBeepMark = null;
     calculate();
-});
+}
+
+schedule30Btn.addEventListener('click', () => scheduleWithOffset(30));
+schedule60Btn.addEventListener('click', () => scheduleWithOffset(60));
 
 [strikeInput, rallyInput, marchInput].forEach(input => {
     input.addEventListener('input', () => {
         formatTimeMask(input);
+        lastBeepMark = null;
         calculate();
     });
 });
 
 calculate();
-setInterval(updateClockAndCountdown, 200);
+setInterval(updateClockAndCountdown, 50);

@@ -10,6 +10,7 @@
 
 <div class="container">
     <div class="utc-box">
+        <button type="button" class="sound-toggle" id="soundToggle" title="Toggle C4 Timer Sound">🔇 Sound OFF</button>
         <div class="utc-label">Current UTC Time</div>
         <div class="utc-time" id="utcClock">00:00:00</div>
     </div>
@@ -47,7 +48,10 @@
         </div>
     </details>
 
-    <button type="button" class="schedule-btn" id="scheduleBtn">Schedule a time (+1 min)</button>
+    <div class="schedule-group">
+        <button type="button" class="schedule-btn" id="schedule30Btn">Schedule (+30 sec)</button>
+        <button type="button" class="schedule-btn" id="schedule60Btn">Schedule (+1 min)</button>
+    </div>
 </div>
 
 <script src="script.js"></script>

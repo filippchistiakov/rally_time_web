@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,17 +16,19 @@
 
     <div class="input-group">
         <label for="strikeTime">1. Strike Time</label>
+        <div class="field-hint">Arrival time of your army at the target (UTC).</div>
         <input type="text" id="strikeTime" inputmode="numeric" value="19:34:39" placeholder="19:34:39">
-        <button type="button" class="schedule-btn" id="scheduleBtn">Schedule a time (+1 min)</button>
     </div>
 
     <div class="input-group">
         <label for="rallyTime">2. Rally Time</label>
+        <div class="field-hint">Rally preparation duration (usually 1 or 5 min).</div>
         <input type="text" id="rallyTime" inputmode="numeric" value="00:05:00" placeholder="00:05:00">
     </div>
 
     <div class="input-group">
         <label for="marchTime">3. March Time</label>
+        <div class="field-hint">Travel time for your army to reach the target.</div>
         <input type="text" id="marchTime" inputmode="numeric" value="00:01:02" placeholder="00:01:02">
     </div>
 
@@ -34,19 +36,18 @@
 
     <div class="input-group result-group">
         <label for="startRallyTime">4. Start Rally Time (UTC)</label>
-        <div class="result-wrapper">
-            <input type="text" id="startRallyTime" class="result-field" value="19:28:37" readonly>
-            <button type="button" class="copy-btn" id="copyBtn" title="Скопировать">Copy</button>
-        </div>
+        <input type="text" id="startRallyTime" class="result-field" value="19:28:37" readonly>
         <div class="countdown" id="countdownText"></div>
     </div>
 
     <details class="info-spoiler">
-        <summary>INFO</summary>
+        <summary>Where to find time in-game (Guide)</summary>
         <div class="spoiler-content">
-            <img src="info.png" alt="Где смотреть UTC время и время марша в игре">
+            <img src="info.png" alt="Where to find UTC time and march time in-game">
         </div>
     </details>
+
+    <button type="button" class="schedule-btn" id="scheduleBtn">Schedule a time (+1 min)</button>
 </div>
 
 <script src="script.js"></script>

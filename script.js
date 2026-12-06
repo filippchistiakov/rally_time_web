@@ -4,12 +4,10 @@ const rallyInput = document.getElementById('rallyTime');
 const marchInput = document.getElementById('marchTime');
 const startRallyOutput = document.getElementById('startRallyTime');
 const scheduleBtn = document.getElementById('scheduleBtn');
-const copyBtn = document.getElementById('copyBtn');
 const countdownEl = document.getElementById('countdownText');
 
 let targetLaunchSeconds = null;
 
-// Единая авто-маска для Strike Time, Rally Time и March Time
 function formatTimeMask(inputEl) {
     const digits = inputEl.value.replace(/\D/g, '').slice(0, 6);
 
@@ -126,18 +124,6 @@ scheduleBtn.addEventListener('click', () => {
     calculate();
 });
 
-copyBtn.addEventListener('click', () => {
-    if (targetLaunchSeconds === null) return;
-    navigator.clipboard.writeText(startRallyOutput.value).then(() => {
-        const originalText = copyBtn.textContent;
-        copyBtn.textContent = 'OK!';
-        setTimeout(() => {
-            copyBtn.textContent = originalText;
-        }, 1200);
-    });
-});
-
-// Подключение маски и авторасчета ко всем 3 полям ввода
 [strikeInput, rallyInput, marchInput].forEach(input => {
     input.addEventListener('input', () => {
         formatTimeMask(input);

@@ -60,7 +60,7 @@ function calculate() {
     const marchSec = parseTimeToSeconds(marchInput.value);
 
     if (strikeSec === null || rallySec === null || marchSec === null) {
-        startRallyOutput.value = 'Ошибка формата';
+        startRallyOutput.value = 'Invalid format';
         startRallyOutput.classList.add('error');
         targetLaunchSeconds = null;
         countdownEl.textContent = '';
@@ -97,10 +97,10 @@ function updateClockAndCountdown() {
         }
 
         if (diff === 0) {
-            countdownEl.textContent = 'ЗАПУСК СЕЙЧАС!';
+            countdownEl.textContent = 'LAUNCH NOW!';
             countdownEl.style.color = '#3fb950';
         } else {
-            countdownEl.textContent = `До старта: ${formatSecondsToTime(diff)}`;
+            countdownEl.textContent = `Starts in: ${formatSecondsToTime(diff)}`;
             countdownEl.style.color = '#8b949e';
         }
     }
@@ -111,7 +111,7 @@ scheduleBtn.addEventListener('click', () => {
     const marchSec = parseTimeToSeconds(marchInput.value);
 
     if (rallySec === null || marchSec === null) {
-        startRallyOutput.value = 'Проверьте Rally/March';
+        startRallyOutput.value = 'Check Rally/March';
         startRallyOutput.classList.add('error');
         return;
     }

@@ -38,6 +38,17 @@ function playC4Beep(duration = 0.08, frequency = 3150) {
     osc.stop(audioCtx.currentTime + duration);
 }
 
+function playBeepBurst(count, windowDuration = 0.5) {
+    const spacing = windowDuration / count;
+    const beepDuration = Math.min(0.075, spacing * 0.55);
+
+    for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+            playC4Beep(beepDuration, 3150);
+        }, i * spacing * 1000);
+    }
+}
+
 soundToggleBtn.addEventListener('click', () => {
     soundEnabled = !soundEnabled;
     if (soundEnabled) {
@@ -119,7 +130,7 @@ function calculate() {
 }
 
 function handleC4Audio(exactRemaining) {
-    if (!soundEnabled || exactRemaining > 5 || exactRemaining < -0.5) return;
+    if (!soundEnabled || exactRemaining > 5.0 || exactRemaining < -0.5) return;
 
     if (exactRemaining <= 0 && exactRemaining > -0.5) {
         if (lastBeepMark !== 'launch') {
@@ -129,19 +140,22 @@ function handleC4Audio(exactRemaining) {
         return;
     }
 
-    let step = 1.0;
-    if (exactRemaining <= 1.0) {
-        step = 0.2;
-    } else if (exactRemaining <= 2.5) {
-        step = 0.35;
-    } else if (exactRemaining <= 3.5) {
-        step = 0.5;
-    }
+    // Divide the 5 seconds into 0.5-second blocks (from 9 down to 0)
+    const halfSecIndex = Math.floor(exactRemaining / 0.5);
 
-    const currentMark = Math.floor(exactRemaining / step);
-    if (lastBeepMark !== `${step}_${currentMark}`) {
-        lastBeepMark = `${step}_${currentMark}`;
-        playC4Beep(0.075, 3150);
+    if (lastBeepMark !== halfSecIndex) {
+        lastBeepMark = halfSecIndex;
+
+        if (exactRemaining > 3.0) {
+            // Seconds 5 & 4: 1 beep per 0.5s
+            playBeepBurst(1, 0.5);
+        } else if (exactRemaining > 1.0) {
+            // Seconds 3 & 2: 2 fast beeps per 0.5s
+            playBeepBurst(2, 0.5);
+        } else {
+            // Final second (1.0s to 0.0s): 3 very fast beeps per 0.5s
+            playBeepBurst(3, 0.5);
+        }
     }
 }
 

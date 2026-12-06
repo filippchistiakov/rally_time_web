@@ -9,15 +9,9 @@ const countdownEl = document.getElementById('countdownText');
 
 let targetLaunchSeconds = null;
 
-// Автоматическая расстановка двоеточий при вводе цифр
+// Единая авто-маска для Strike Time, Rally Time и March Time
 function formatTimeMask(inputEl) {
-    const raw = inputEl.value;
-    const digits = raw.replace(/\D/g, '').slice(0, 6);
-
-    // Если пользователь вводит двоеточия сам, оставляем ручной ввод до 8 символов
-    if (raw.includes(':') && digits.length <= 4) {
-        return;
-    }
+    const digits = inputEl.value.replace(/\D/g, '').slice(0, 6);
 
     if (digits.length > 4) {
         inputEl.value = `${digits.slice(0, 2)}:${digits.slice(2, 4)}:${digits.slice(4, 6)}`;
@@ -143,6 +137,7 @@ copyBtn.addEventListener('click', () => {
     });
 });
 
+// Подключение маски и авторасчета ко всем 3 полям ввода
 [strikeInput, rallyInput, marchInput].forEach(input => {
     input.addEventListener('input', () => {
         formatTimeMask(input);
